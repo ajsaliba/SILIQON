@@ -7,7 +7,7 @@
 # Two stages: `build` has the compilers and dev dependencies; the final image has only Node, the server's runtime
 # packages and the built files, and runs as the unprivileged `node` user.
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 # Package files first, so the dependency layer is reused until a package*.json changes.
 COPY package.json package-lock.json ./
@@ -17,7 +17,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
