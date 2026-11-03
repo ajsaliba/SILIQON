@@ -4,7 +4,7 @@ SILIQON ships as one container image, published as a GitHub Package of this repo
 
 | Image | Built from | Runs |
 |---|---|---|
-| `ghcr.io/ajsaliba/siliqon` | `docker/siliqon.Dockerfile` | the built site and the Express API on Node 22 (Alpine), port 8080 |
+| `ghcr.io/ajsaliba/siliqon` | `docker/siliqon.Dockerfile` | the built site and the Express API on Node 26 (Alpine), port 8080 (the `0.2.0` image: Node 22) |
 
 ## Why a container
 
@@ -30,9 +30,9 @@ docker build -f docker/siliqon.Dockerfile -t siliqon:local .
 
 Two stages:
 
-1. **`build`** (`node:22-alpine`): copies the three `package.json` files and the lockfile first (so the dependency layer
+1. **`build`** (`node:26-alpine`): copies the three `package.json` files and the lockfile first (so the dependency layer
    is reused until a package changes), `npm ci`, copies the source, `npm run build` (`client/dist` + `server/dist`).
-2. **final** (`node:22-alpine`): `npm ci --omit=dev --workspace server` (only Express), then copies `server/dist`,
+2. **final** (`node:26-alpine`): `npm ci --omit=dev --workspace server` (only Express), then copies `server/dist`,
    `server/data`, `designs/` and `client/dist` to the paths the server resolves from its own location
    (`server/src/load.ts`). `NODE_ENV=production`, `PORT=8080`.
 
@@ -74,5 +74,6 @@ role (needed once if the package was first created outside this workflow).
 
 ## Updates
 
-Dependabot opens one PR a month that bumps `node:22-alpine` in `docker/`; `containers.yml` builds and tests the bumped
+Dependabot opens one PR a month that bumps the `node:<major>-alpine` base image in `docker/` (it moved 22 → 26 on
+2026-11-03, after `site-v0.2.0`); `containers.yml` builds and tests the bumped
 image on that PR before anything is published.

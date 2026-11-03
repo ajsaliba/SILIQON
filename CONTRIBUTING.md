@@ -37,7 +37,7 @@ Worker (production). Full picture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 | Simulator | plain TypeScript classes, Vitest |
 | API | Express 5 (Node ≥ 22), Node test runner via tsx |
 | Production | Cloudflare Workers with static assets (Wrangler 4) |
-| Container | Docker, `node:22-alpine`, GitHub Packages |
+| Container | Docker, `node:26-alpine` (Dependabot keeps it current), GitHub Packages |
 | Designs | Verilog-2001 (Quartus Prime for a real board) |
 | Automation | GitHub Actions, Dependabot |
 

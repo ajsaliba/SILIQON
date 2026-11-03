@@ -13,7 +13,7 @@ updates:
     commit-message:
       prefix: chore(ci)
 
-  # Base image of the container (docker/siliqon.Dockerfile: node:22-alpine): one PR per month. containers.yml builds
+  # Base image of the container (docker/siliqon.Dockerfile: node:<major>-alpine): one PR per month. containers.yml builds
   # and runs the bumped image before anything is published.
   - package-ecosystem: docker
     directory: /docker
