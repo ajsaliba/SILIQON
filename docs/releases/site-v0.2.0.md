@@ -1,6 +1,6 @@
 # Site v0.2.0: redesign, video hero, Cloudflare Workers, CI and a container package · current version
 
-**Tag:** `site-v0.2.0` · **Date:** 2026-11-02 · **Track:** site (`client/`, `server/`)
+**Tag:** `site-v0.2.0` · **Date:** 2026-11-02 (tag pushed 2026-11-03) · **Commit:** `662ada4` (branch `feat/site-v0.2.0`) · **Track:** site (`client/`, `server/`)
 
 **This is the current version of the site** and its first tagged release. v0.1.0, the first build (board simulator,
 DE2-115 documentation, pin explorer, FPGA page and the Express API), was never committed on its own; its code is part of

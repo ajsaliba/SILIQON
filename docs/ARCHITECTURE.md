@@ -46,7 +46,7 @@ Three things to remember:
 | API | TypeScript (Node ≥ 22, ES modules) | Express 5.3.0, tsx 4.23.15 (dev runner, tests with `node:test`) | small, one handler |
 | Edge | TypeScript | Wrangler 4.152.0, `@cloudflare/workers-types` 5.20261022.1 | Workers with static assets |
 | Designs | Verilog-2001 | — (Quartus Prime for a real board) | the DE2-115's toolchain |
-| Container | Dockerfile | `node:22-alpine` | small, non-root |
+| Container | Dockerfile | `node:26-alpine` (bumped by Dependabot; the `0.2.0` image uses `node:22-alpine`) | small, non-root |
 | CI | YAML, Node scripts (`.mjs`, standard library) | GitHub Actions | runs everything above |
 | Hero video | Python 3 | Pillow, NumPy, imageio-ffmpeg (H.264) | `client/scripts/render_hero.py` only; not needed to run the site |
 | Fonts | — | Manrope (all text), JetBrains Mono (code listings), Google Fonts | one typeface for text (D5) |

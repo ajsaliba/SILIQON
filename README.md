@@ -130,7 +130,7 @@ rollback: [how-site-works](docs/how-site-works.md#deploying-to-cloudflare).
 ## Run with Docker (no setup)
 Every push to `main` publishes the container image as a GitHub Package of this repository (guide
 [`docs/how-containers-work.md`](docs/how-containers-work.md)): `ghcr.io/ajsaliba/siliqon`, the site and the API on
-Node 22.
+Node (Alpine; Node 26 on `main`, Node 22 in `0.2.0`).
 ```
 docker run --rm -p 8080:8080 ghcr.io/ajsaliba/siliqon:latest    # → http://localhost:8080
 docker run --rm -p 8080:8080 ghcr.io/ajsaliba/siliqon:0.2.0     # a fixed version (tag site-v0.2.0)

@@ -15,7 +15,7 @@ container image to GitHub Packages.
 | Date | Site | Verilog designs |
 |---|---|---|
 | 2026-11-02 | v0.1.0 first build (simulator, documentation, pin explorer, API) — **not tagged**: it was never committed on its own, its code is part of v0.2.0 | |
-| 2026-11-02 | [v0.2.0](site-v0.2.0.md) redesign, video hero, Cloudflare Workers, CI, container package | [v0.1.0](verilog-v0.1.0.md) `siliqon_test` bring-up design |
+| 2026-11-02 | [v0.2.0](site-v0.2.0.md) redesign, video hero, Cloudflare Workers, CI, container package (tag on `662ada4`, pushed 2026-11-03) | [v0.1.0](verilog-v0.1.0.md) `siliqon_test` bring-up design (tag on `662ada4`, pushed 2026-11-03) |
 
 ## Software versions in each release
 What each site version is built with (exact versions from `package-lock.json`). Bump a version on purpose, in its own

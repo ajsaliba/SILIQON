@@ -1,7 +1,7 @@
 # Container image: builds the SILIQON image, runs it and calls it like a browser, and only then publishes it as a
 # GitHub Package of this repository (ghcr.io). Guide: docs/how-containers-work.md.
 #
-#   ghcr.io/ajsaliba/siliqon    docker/siliqon.Dockerfile    the site + the Express API on Node 22 (port 8080)
+#   ghcr.io/ajsaliba/siliqon    docker/siliqon.Dockerfile    the site + the Express API on Node (Alpine), port 8080
 #
 # Jobs: build (the image, saved as an artifact) → test (load it, run it: health check, API, pages, headers, non-root
 # user) → publish (the SAME image file that passed, re-tagged and pushed; never on a pull request).

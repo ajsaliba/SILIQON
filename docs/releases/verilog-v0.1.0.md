@@ -1,6 +1,6 @@
 # Verilog designs v0.1.0: the siliqon_test bring-up design · current version
 
-**Tag:** `verilog-v0.1.0` · **Date:** 2026-11-02 · **Track:** Verilog designs (`designs/`)
+**Tag:** `verilog-v0.1.0` · **Date:** 2026-11-02 (tag pushed 2026-11-03) · **Commit:** `662ada4` (branch `feat/site-v0.2.0`) · **Track:** Verilog designs (`designs/`)
 
 **This is the current version of the Verilog designs** and the first tagged one. It holds one design, the board
 bring-up test that exercises every user-visible peripheral the SILIQON simulator draws. The two-player arithmetic
