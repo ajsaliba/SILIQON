@@ -1,0 +1,191 @@
+# Container image: builds the SILIQON image, runs it and calls it like a browser, and only then publishes it as a
+# GitHub Package of this repository (ghcr.io). Guide: docs/how-containers-work.md.
+#
+#   ghcr.io/ajsaliba/siliqon    docker/siliqon.Dockerfile    the site + the Express API on Node 22 (port 8080)
+#
+# Jobs: build (the image, saved as an artifact) → test (load it, run it: health check, API, pages, headers, non-root
+# user) → publish (the SAME image file that passed, re-tagged and pushed; never on a pull request).
+#
+# Image tags:
+#   latest, main            every push to main
+#   sha-<7 chars>           every published build (pin this for a fixed version)
+#   0.2.0 …                 a version tag site-vX.Y.Z (docs/releases/)
+#
+# What a red check means:
+#   "Build image"   the Dockerfile fails; `docker build -f docker/siliqon.Dockerfile .` fails locally too
+#   "Test image"    the container never became healthy, a URL did not answer, or it runs as root; the last step
+#                   prints the container logs
+#   "Publish"       GHCR refused the push: in the package's settings, "Manage Actions access" must give this
+#                   repository the "Write" role
+name: Containers
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docker/**"
+      - ".dockerignore"
+      - "compose.yaml"
+      - "client/**"
+      - "server/**"
+      - "designs/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/containers.yml"
+  push:
+    branches: [main]
+    tags: ["site-v*"]
+    paths: # GitHub applies these to branch pushes only; a tag push always runs
+      - "docker/**"
+      - ".dockerignore"
+      - "compose.yaml"
+      - "client/**"
+      - "server/**"
+      - "designs/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/containers.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: containers-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # never cancel a half-done publish
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # Only the labels are used here (tags are set when publishing). org.opencontainers.image.source is what links
+      # the package to this repository on GitHub.
+      - name: Image labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/siliqon
+
+      # Layers are cached between runs in the GitHub Actions cache.
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/siliqon.Dockerfile
+          tags: siliqon:local
+          labels: ${{ steps.meta.outputs.labels }}
+          load: true
+          cache-from: type=gha,scope=siliqon
+          cache-to: type=gha,scope=siliqon,mode=max
+
+      - name: Save the image to a file
+        run: |
+          docker image ls siliqon:local
+          docker save siliqon:local | gzip -1 > image-siliqon.tar.gz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-siliqon
+          path: image-siliqon.tar.gz
+          retention-days: 1
+          compression-level: 0 # already gzipped
+
+  test:
+    name: Test image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-siliqon
+
+      # Read-only filesystem and no extra privileges: the same limits compose.yaml uses.
+      - name: Run the container
+        run: |
+          docker load < image-siliqon.tar.gz
+          docker run -d --name siliqon -p 8080:8080 --read-only --security-opt no-new-privileges siliqon:local
+          for _ in $(seq 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' siliqon)" = healthy ] && break
+            sleep 2
+          done
+          docker inspect -f 'health: {{.State.Health.Status}}' siliqon
+          [ "$(docker inspect -f '{{.State.Health.Status}}' siliqon)" = healthy ]
+
+      - name: Pages and API answer
+        run: |
+          expect() { # $1 = URL, $2 = text the answer must contain
+            curl -fsS -D headers.txt -o page.txt "$1" || { echo "::error::$1 did not answer"; return 1; }
+            grep -q -- "$2" page.txt || { echo "::error::$1 answered without '$2'"; head -c 300 page.txt; return 1; }
+            echo "ok $1"
+          }
+          expect http://localhost:8080/api/health '"pins":525'
+          expect http://localhost:8080/api/designs/siliqon_test 'module siliqon_test'
+          expect http://localhost:8080/ '<div id="root">'
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          expect http://localhost:8080/simulator '<div id="root">'
+
+      - name: Runs as a non-root user
+        run: |
+          user="$(docker exec siliqon id -u)"
+          echo "container user id: $user"
+          [ "$user" != 0 ]
+
+      - name: Show the container logs
+        if: failure()
+        run: docker logs siliqon
+
+  publish:
+    name: Publish to GitHub Packages
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io with the workflow's own token, no personal token needed
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-siliqon
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/siliqon
+          flavor: latest=false
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=sha,prefix=sha-
+            type=match,pattern=site-v(\d.*),group=1
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # The tested image file, not a rebuild: what is published is exactly what passed the test job.
+      - name: Publish
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker load < image-siliqon.tar.gz
+          while read -r tag; do
+            [ -z "$tag" ] && continue
+            docker tag siliqon:local "$tag"
+            docker push "$tag"
+            echo "pushed \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$TAGS"

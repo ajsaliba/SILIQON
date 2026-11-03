@@ -1,0 +1,7 @@
+{
+  "name": "SILIQON Test Design",
+  "description": "Board bring-up design: an 8-bit ALU on the slide switches with hex output on the 7-segment displays, a bouncing LED scanner, a 1 Hz heartbeat, an HD44780 LCD driver and a 640x480 VGA test pattern.",
+  "topLevel": "siliqon_test",
+  "files": ["siliqon_test.v"],
+  "uses": ["SW", "KEY", "LEDR", "LEDG", "HEX0-7", "LCD", "VGA"]
+}

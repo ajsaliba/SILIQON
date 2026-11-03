@@ -1,0 +1,17 @@
+{
+  // Type check for the Cloudflare Worker (worker/) and the shared API it imports. Wrangler bundles the code
+  // itself (esbuild), so this config only checks types and emits nothing.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": false,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["worker", "src/api.ts", "src/designs.ts", "src/pins.ts", "src/fpga.ts", "src/board.ts"]
+}

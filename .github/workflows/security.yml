@@ -1,0 +1,61 @@
+# Dependency security audit: known vulnerabilities in the npm packages pinned in package-lock.json (both
+# workspaces: client/ and server/). Runs when the lockfile changes in a PR or on main, every Monday (new advisories
+# appear for old versions), and by hand. Free tools that work in a private repo: CodeQL and dependency-review need
+# GitHub Advanced Security on private repositories, so they are not used.
+#
+#   Runtime : `npm audit --omit=dev --audit-level=moderate` – what ships in the server and the container image
+#   All     : `npm audit --audit-level=high` – build tools included (Vite, wrangler, TypeScript run on CI machines and
+#             on developers' laptops, so that is where a bad package would run)
+#
+# What a red check means: the log lists package, version, advisory and the first fixed version. Bump that one package
+# (`npm install <name>@<fixed> -w <client|server>`), run `npm test`, and note the bump in the PR. If no fix exists
+# yet, write it down in the PR instead of ignoring it silently.
+name: Security audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["package.json", "package-lock.json", "client/package.json", "server/package.json", ".github/workflows/security.yml"]
+  push:
+    branches: [main]
+    paths: ["package.json", "package-lock.json", "client/package.json", "server/package.json", ".github/workflows/security.yml"]
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC, an hour after weekly.yml
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    name: Runtime packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads only the lockfile: nothing is installed.
+      - name: npm audit (runtime)
+        run: npm audit --omit=dev --audit-level=moderate
+
+  all:
+    name: All packages (incl. build tools)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: npm audit (all)
+        run: npm audit --audit-level=high

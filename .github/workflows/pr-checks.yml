@@ -1,0 +1,40 @@
+# Project-rule checks on every PR (scripts/ci_pr_checks.mjs has the full list and runs locally too).
+# Red = a hard rule broken (Verilog design changed without its TypeScript model, the vendor pin list edited, a
+# design manifest pointing at missing files, a file over 10 MB). Yellow annotations = reminders (PR size, branch
+# name, an area changed without its how-it-works doc, a version bump without release notes).
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  project-rules:
+    name: Project rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Full history: needed for the `base...HEAD` diff (three dots = only what this branch changed).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The script uses only Node's standard library, so no dependency install is needed.
+      # Branch names go through env vars, never pasted into the script: a branch name is user text.
+      - name: Check project rules
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/ci_pr_checks.mjs --base "origin/$BASE_REF" --branch "$HEAD_REF"

@@ -1,0 +1,30 @@
+{
+  "name": "siliqon",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SILIQON \u2014 DE2-115 FPGA documentation and interactive board simulator",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
+    "test": "npm run test -w client && npm run test -w server",
+    "cf:dev": "npm run build -w client && npm run bundle-data -w server && wrangler dev -c server/wrangler.jsonc",
+    "cf:check": "npm run bundle-data -w server && wrangler deploy --dry-run -c server/wrangler.jsonc --outdir dist-worker",
+    "cf:deploy": "npm run build -w client && npm run bundle-data -w server && wrangler deploy -c server/wrangler.jsonc",
+    "cf:preview": "npm run build -w client && npm run bundle-data -w server && wrangler versions upload -c server/wrangler.jsonc --preview-alias"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  },
+  "overrides": {
+    "undici": "7.30.1"
+  }
+}
