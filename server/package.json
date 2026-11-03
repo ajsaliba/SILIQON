@@ -1,0 +1,25 @@
+{
+  "name": "@siliqon/server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "bundle-data": "tsx scripts/bundle-data.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run bundle-data && tsc -p tsconfig.worker.json",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261022.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.152.0"
+  }
+}

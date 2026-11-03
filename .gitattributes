@@ -1,0 +1,10 @@
+# Text files are stored with LF line endings, whatever the OS (CI runs on Linux; shell in workflows needs LF).
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.mp4 binary
+*.zip binary
+*.ico binary

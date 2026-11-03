@@ -1,0 +1,48 @@
+/** Board facts taken from the Terasic DE2-115 User Manual (v1.02), section 2.2. */
+export const board = {
+  name: "DE2-115",
+  vendor: "Terasic / Altera (Intel)",
+  fpga: {
+    family: "Cyclone IV E",
+    device: "EP4CE115F29C7",
+    logicElements: 114_480,
+    m9kBlocks: 432,
+    embeddedMemoryKbits: 3_888,
+    plls: 4,
+  },
+  configuration: ["JTAG", "Active Serial (AS)", "EPCS64 serial configuration device", "On-board USB-Blaster"],
+  memory: [
+    { name: "SDRAM", detail: "128 MB (32M x 32-bit), two 64 MB devices" },
+    { name: "SRAM", detail: "2 MB (1M x 16-bit) ISSI IS61WV102416" },
+    { name: "Flash", detail: "8 MB (4M x 16) S29GL064N, used in 8-bit mode" },
+    { name: "EEPROM", detail: "32 Kb 24LC32A on I2C (0xA0 / 0xA1)" },
+    { name: "SD Card", detail: "SPI and 4-bit SD mode socket" },
+  ],
+  io: [
+    { name: "Slide switches", count: 18 },
+    { name: "Push-buttons (debounced)", count: 4 },
+    { name: "Red LEDs", count: 18 },
+    { name: "Green LEDs", count: 9 },
+    { name: "7-segment displays", count: 8 },
+    { name: "16x2 character LCD", count: 1 },
+  ],
+  connectivity: [
+    "2x Gigabit Ethernet (Marvell 88E1111, RGMII/MII)",
+    "USB host + device (ISP1362, full/low speed)",
+    "VGA out (ADV7123 triple 8-bit DAC)",
+    "24-bit audio CODEC (WM8731): mic-in, line-in, line-out",
+    "TV decoder (ADV7180, NTSC/PAL/SECAM)",
+    "RS-232 DB9 with flow control",
+    "PS/2 mouse/keyboard",
+    "IR receiver (38 kHz)",
+    "40-pin GPIO expansion header",
+    "HSMC high-speed mezzanine connector",
+    "14-pin general purpose I/O header",
+    "SMA clock in / out",
+  ],
+  clocks: [
+    { signal: "CLOCK_50", pin: "PIN_Y2", mhz: 50 },
+    { signal: "CLOCK2_50", pin: "PIN_AG14", mhz: 50 },
+    { signal: "CLOCK3_50", pin: "PIN_AG15", mhz: 50 },
+  ],
+} as const;

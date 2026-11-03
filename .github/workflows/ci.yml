@@ -1,0 +1,96 @@
+# CI: type check, tests, production build, a smoke test of the built server and a Cloudflare bundle check.
+# Runs on every PR into main and on every push to main, so main always stays green. Guide: docs/how-ci-works.md.
+#
+# What a red check means (run the same npm script locally from the repository root):
+#   "Type check"        → `npm run typecheck` fails: a TypeScript error in client/, server/ or the Worker (server/worker/)
+#   "Tests"             → `npm test` fails: a simulator test (client/src/sim/sim.test.ts, Vitest) or an API test
+#                         (server/src/api.test.ts, Node test runner); the log names the test and the assertion
+#   "Build"             → `npm run build` fails: Vite could not bundle the site or tsc could not compile the server
+#   "Smoke test"        → the BUILT server (`npm start`) did not answer the API, a page, a deep link or the hero video
+#                         within 30 s, or answered without its security headers
+#   "Cloudflare bundle" → `npm run cf:check` fails: server/wrangler.jsonc is invalid or the Worker does not bundle.
+#                         A dry run: no Cloudflare account or secret needed, nothing is deployed (deploy-site.yml deploys)
+#
+# Artifact `site-build`: the built site and server. To run it: unzip, `npm ci --omit=dev -w server`, `npm start`.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the older, now pointless run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Type check + tests + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` installs exactly package-lock.json (both workspaces) and fails if it disagrees with a package.json.
+      - name: Install dependencies
+        run: npm ci --no-fund --no-audit
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Start the production server the way a host would, then call it like a browser. Each answer is saved first
+      # and searched second: piping curl into `grep -q` can fail when grep stops reading early.
+      - name: Smoke test
+        run: |
+          PORT=4310 npm start &
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null http://localhost:4310/api/health && break
+            sleep 1
+          done
+          expect() { # $1 = URL, $2 = text the answer must contain
+            curl -fsS -D headers.txt -o page.txt "$1" || { echo "::error::$1 did not answer"; return 1; }
+            grep -q -- "$2" page.txt || { echo "::error::$1 answered without '$2'"; head -c 300 page.txt; return 1; }
+            echo "ok $1"
+          }
+          expect http://localhost:4310/api/health '"pins":525'
+          expect http://localhost:4310/api/designs/siliqon_test 'module siliqon_test'
+          expect http://localhost:4310/ '<div id="root">'
+          grep -qi '^content-security-policy:' headers.txt || { echo "::error::pages are served without a CSP"; exit 1; }
+          expect http://localhost:4310/docs/lcd '<div id="root">'
+          curl -fsS -o /dev/null -w "hero video: %{http_code} %{size_download} bytes\n" http://localhost:4310/hero/hero.mp4
+
+      - name: Cloudflare bundle
+        run: npm run cf:check
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-build
+          path: |
+            client/dist
+            server/dist
+            server/data
+            designs
+            package.json
+            package-lock.json
+            client/package.json
+            server/package.json
+          retention-days: 14

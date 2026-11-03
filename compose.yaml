@@ -1,0 +1,15 @@
+# Run the SILIQON container on one machine (docs/how-containers-work.md).
+#   docker compose up --build     → http://localhost:8080, built from your checkout
+# To run the published image instead: docker run --rm -p 8080:8080 ghcr.io/ajsaliba/siliqon:latest
+services:
+  siliqon:
+    build:
+      context: .
+      dockerfile: docker/siliqon.Dockerfile
+    image: siliqon:local
+    ports:
+      - "8080:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

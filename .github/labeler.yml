@@ -1,0 +1,31 @@
+# Area labels for actions/labeler (.github/workflows/label.yml). Labels are created on first use.
+"area: simulator":
+  - changed-files:
+      - any-glob-to-any-file: ["client/src/sim/**"]
+"area: board":
+  - changed-files:
+      - any-glob-to-any-file: ["client/src/components/board/**", "client/src/components/sim/**", "client/public/board/**"]
+"area: site":
+  - changed-files:
+      - any-glob-to-any-file: ["client/src/pages/**", "client/src/components/layout/**", "client/src/components/ui/**", "client/src/index.css", "client/index.html", "client/public/hero/**", "client/scripts/**"]
+"area: docs content":
+  - changed-files:
+      - any-glob-to-any-file: ["client/src/data/**", "client/src/components/docs/**", "client/src/components/fpga/**"]
+"area: api":
+  - changed-files:
+      - any-glob-to-any-file: ["server/src/**", "server/data/**", "server/scripts/**"]
+"area: verilog":
+  - changed-files:
+      - any-glob-to-any-file: ["designs/**", "client/src/sim/designs/**"]
+"cloudflare":
+  - changed-files:
+      - any-glob-to-any-file: ["server/wrangler.jsonc", "server/worker/**", "server/tsconfig.worker.json", "client/public/_headers", ".github/workflows/deploy-site.yml"]
+"containers":
+  - changed-files:
+      - any-glob-to-any-file: ["docker/**", ".dockerignore", "compose.yaml", ".github/workflows/containers.yml"]
+"docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "**/*.md"]
+"ci/tooling":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "scripts/**", "package.json", "package-lock.json", "client/package.json", "server/package.json"]

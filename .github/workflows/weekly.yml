@@ -1,0 +1,73 @@
+# Weekly health check of main (and on demand from the Actions tab → "Run workflow"):
+#   1. the full check on today's runner image (type check, tests, build) — catches a break caused by the world moving
+#      on (a new Node 22 patch, an action update) while nobody pushed
+#   2. bundle and asset sizes — catches the site slowly getting heavy (JS, CSS, the hero video)
+#   3. outdated packages — a list, not a failure: versions are bumped on purpose, in their own PR
+#   4. the live site — when the repository variable SITE_URL is set (e.g. https://siliqon.<subdomain>.workers.dev),
+#      /api/health and a deep link must answer
+# Results go into the run summary. Nothing is committed back.
+name: Weekly health
+
+on:
+  schedule:
+    - cron: "0 4 * * 1" # Mondays 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# `shell: bash` adds pipefail, so a step like `script | tee file` fails when the script fails, not only when tee does.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-fund --no-audit
+
+      - name: Type check, tests, build
+        run: npm run typecheck && npm test && npm run build
+
+      - name: Bundle and asset sizes
+        run: |
+          {
+            echo "## Sizes — $(date -u +%F)"
+            echo '| File | Size | gzip |'
+            echo '|---|---|---|'
+            for f in client/dist/assets/*.js client/dist/assets/*.css client/public/hero/hero.mp4 client/public/hero/hero-poster.jpg; do
+              printf '| %s | %s KB | %s KB |\n' "\`${f#client/}\`" "$(( $(stat -c %s "$f") / 1024 ))" "$(( $(gzip -c "$f" | wc -c) / 1024 ))"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Outdated packages
+        run: |
+          {
+            echo "## Outdated packages (informational)"
+            echo '```'
+            npm outdated --workspaces --include-workspace-root || true # exits 1 whenever something is outdated
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Live site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::notice::Repository variable SITE_URL is not set: skipping the live check."
+            exit 0
+          fi
+          curl -fsS -o health.json "$SITE_URL/api/health"
+          grep -q '"ok":true' health.json
+          curl -fsS -o page.html "$SITE_URL/docs/lcd"
+          grep -q '<div id="root">' page.html
+          echo "Live site $SITE_URL answers /api/health and /docs/lcd" | tee -a "$GITHUB_STEP_SUMMARY"

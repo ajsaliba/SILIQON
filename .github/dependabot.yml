@@ -1,0 +1,26 @@
+# Keeps the versions of the GitHub Actions in .github/workflows up to date (one grouped PR per month).
+# npm packages (package-lock.json) are deliberately NOT auto-updated: they are bumped on purpose, in their own PR,
+# with the tests run (the weekly health check lists what is outdated). security.yml flags vulnerable versions.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore(ci)
+
+  # Base image of the container (docker/siliqon.Dockerfile: node:22-alpine): one PR per month. containers.yml builds
+  # and runs the bumped image before anything is published.
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: monthly
+    groups:
+      base-images:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore(docker)

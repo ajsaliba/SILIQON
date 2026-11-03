@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/*
+ * One typeface (Manrope) for all text; monospace only inside code listings.
+ * Neutral surfaces, near-black type, a single blue accent, square corners,
+ * sentence-case labels. Motion is short, eased out and disabled for users who
+ * ask for reduced motion.
+ */
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Data (pins, codes, values) uses the same face with tabular figures. */
+  --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink-950: #0a0a0b;
+  --color-ink-900: #151619;
+  --color-ink-800: #26282c;
+  --color-ink-700: #3c3f45;
+  --color-ink-600: #55585f;
+  --color-ink-500: #6c6f76;
+  --color-ink-400: #9b9ea4;
+  --color-ink-300: #c8cacf;
+  --color-ink-200: #e4e5e8;
+  --color-ink-100: #f0f1f3;
+  --color-ink-50: #f7f7f8;
+
+  --color-brand-50: #eef4fc;
+  --color-brand-100: #dbe8fa;
+  --color-brand-400: #4a8be0;
+  --color-brand-500: #1c69d4;
+  --color-brand-600: #0653b6;
+  --color-brand-700: #04408c;
+
+  --color-night: #111318;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-rise: rise 0.9s var(--ease-out-quart) both;
+  --animate-fade: fade 0.5s var(--ease-out-quart) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-sans text-ink-800 antialiased;
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-[-0.02em] text-balance;
+  }
+  p {
+    @apply text-pretty;
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+  ::selection {
+    @apply bg-brand-100 text-ink-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@utility card {
+  @apply border border-ink-200 bg-white;
+}
+@utility btn {
+  @apply inline-flex h-12 items-center justify-center gap-2.5 px-6 text-[15px] font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40;
+  & svg {
+    @apply transition-transform duration-300 ease-(--ease-out-quart);
+  }
+  &:hover svg:last-child:not(:first-child) {
+    @apply translate-x-1;
+  }
+}
+@utility btn-primary {
+  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+}
+@utility btn-dark {
+  @apply btn bg-ink-900 text-white hover:bg-ink-700;
+}
+@utility btn-outline {
+  @apply btn border border-ink-300 text-ink-900 hover:border-ink-900;
+}
+@utility btn-ghost {
+  @apply btn h-10 border border-ink-200 bg-white px-4 text-[14px] text-ink-800 hover:border-ink-900;
+}
+@utility btn-tool {
+  @apply inline-flex h-9 items-center gap-2 border border-ink-200 bg-white px-3 text-[13px] font-semibold text-ink-800 transition-colors hover:border-ink-900 disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-light {
+  @apply btn bg-white text-ink-900 hover:bg-ink-100;
+}
+@utility btn-light-outline {
+  @apply btn border border-white/50 text-white hover:border-white hover:bg-white/10;
+}
+@utility link-arrow {
+  @apply inline-flex items-center gap-2 text-[15px] font-semibold text-ink-900 transition-colors hover:text-brand-600;
+  & svg {
+    @apply transition-transform duration-300 ease-(--ease-out-quart);
+  }
+  &:hover svg {
+    @apply translate-x-1;
+  }
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 border border-ink-200 bg-ink-50 px-2 py-0.5 font-mono text-[12px] font-medium text-ink-700;
+}
+@utility eyebrow {
+  @apply text-[14px] font-semibold text-brand-600;
+}
+@utility meta {
+  @apply text-[13px] font-semibold text-brand-600;
+}
+/* Small heading for panels, tables and sidebars. */
+@utility label {
+  @apply text-[13px] font-semibold text-ink-900;
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-[1440px] px-5 sm:px-10;
+}
+/* Underline that grows from the left on hover. */
+@utility link-underline {
+  @apply bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 ease-(--ease-out-quart) hover:bg-[length:100%_1px];
+}
+
+/* Scroll reveal: <Reveal> sets data-shown once the element enters the viewport. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s var(--ease-out-quart),
+    transform 0.8s var(--ease-out-quart);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Board hotspots: interactive parts get a blue outline on hover / selection. */
+.hotspot {
+  cursor: pointer;
+}
+.hotspot .hotspot-ring {
+  fill: transparent;
+  stroke: transparent;
+  transition: stroke 120ms ease, fill 120ms ease;
+}
+.hotspot:hover .hotspot-ring {
+  stroke: rgba(74, 139, 224, 0.95);
+  fill: rgba(28, 105, 212, 0.08);
+}
+.hotspot[data-selected="true"] .hotspot-ring {
+  stroke: #ffffff;
+  stroke-dasharray: 3 2;
+}
+.hotspot:focus-visible {
+  outline: none;
+}
+.hotspot:focus-visible .hotspot-ring {
+  stroke: #ffffff;
+}

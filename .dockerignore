@@ -1,0 +1,17 @@
+# Never sent to a `docker build` (docker/siliqon.Dockerfile). Dependencies and build output are made inside the
+# image; secrets, git history, docs and the vendor archive have no business there.
+**/node_modules
+**/dist
+server/dist-worker
+server/worker/generated
+.wrangler
+.git
+.github
+docs
+*.md
+!client/**/*.md
+DE2-115_v.3.0.6_SystemCD.zip
+client/scripts
+.env
+.env.*
+**/*.tsbuildinfo
