@@ -1,6 +1,8 @@
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { REPO_URL } from "../../lib/project";
+import { GitHubIcon } from "../ui/SocialIcon";
 import { Logo } from "./Logo";
 
 const LINKS = [
@@ -90,6 +92,18 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="SILIQON on GitHub (opens in a new tab)"
+            title="View the source on GitHub"
+            className={`grid h-10 w-10 place-items-center transition-colors ${
+              overlay ? "text-white/85 hover:text-white" : "text-ink-600 hover:text-ink-900"
+            }`}
+          >
+            <GitHubIcon className="h-5 w-5" />
+          </a>
           <Link to="/simulator" className={`hidden h-10 px-5 text-[14px] sm:inline-flex ${overlay ? "btn-light" : "btn-primary"}`}>
             Open simulator <ArrowRight className="h-4 w-4" />
           </Link>
@@ -125,6 +139,19 @@ export function Navbar() {
                 </Link>
               </li>
             ))}
+            <li className="animate-rise border-b border-ink-100" style={{ animationDelay: `${40 * LINKS.length}ms` }}>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between py-4 text-[20px] font-semibold text-ink-900"
+              >
+                <span className="flex items-center gap-3">
+                  <GitHubIcon className="h-5 w-5" /> Source on GitHub
+                </span>
+                <ArrowUpRight className="h-5 w-5 text-ink-400" />
+              </a>
+            </li>
           </ul>
           <div className="container-page pb-8">
             <Link to="/simulator" className="btn-primary w-full">
