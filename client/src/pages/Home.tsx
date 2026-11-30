@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { Board } from "../components/board/Board";
 import { BoardCrop } from "../components/ui/BoardCrop";
 import { Reveal, useCountUp, useInView } from "../components/ui/Reveal";
+import { GitHubIcon, SocialIcon } from "../components/ui/SocialIcon";
 import { useApi } from "../lib/api";
+import { CONTRIBUTOR, REPO_URL } from "../lib/project";
 import { simulator } from "../sim/simulator";
 import { useSimulator } from "../sim/useSimulator";
 
@@ -155,6 +157,57 @@ export function HomePage() {
               </Link>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- contributor */}
+      <section id="contributor" aria-labelledby="contributor-title" className="scroll-mt-24 border-t border-ink-200 bg-ink-50">
+        <div className="container-page grid gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:py-28">
+          <Reveal className="flex items-center gap-6 sm:gap-8">
+            <img
+              src={CONTRIBUTOR.photo}
+              alt={`Portrait of ${CONTRIBUTOR.name}`}
+              width={160}
+              height={160}
+              loading="lazy"
+              decoding="async"
+              className="h-28 w-28 shrink-0 rounded-full border border-ink-200 bg-white object-cover object-top sm:h-40 sm:w-40"
+            />
+            <div className="min-w-0">
+              <div className="eyebrow">Built by</div>
+              <h2 id="contributor-title" className="mt-2 text-[30px] leading-[1.1] font-semibold text-ink-900 sm:text-[38px]">
+                {CONTRIBUTOR.name}
+              </h2>
+              <p className="mt-2 text-[15px] text-ink-600">{CONTRIBUTOR.role}</p>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <p className="max-w-xl text-lg leading-relaxed text-ink-600">
+              SILIQON is open source. The documentation, the board simulator and the Verilog designs are all in one repository —
+              issues and pull requests are welcome.
+            </p>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-dark mt-6">
+              <GitHubIcon className="h-4 w-4" /> ajsaliba/SILIQON on GitHub
+            </a>
+            <ul aria-label={`${CONTRIBUTOR.name} elsewhere`} className="mt-8 grid gap-px bg-ink-200 sm:grid-cols-2 lg:grid-cols-3">
+              {CONTRIBUTOR.socials.map((s) => (
+                <li key={s.label} className="bg-ink-50">
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-white"
+                  >
+                    <SocialIcon label={s.label} className="h-5 w-5 shrink-0 text-ink-900 transition-colors group-hover:text-brand-600" />
+                    <span className="min-w-0">
+                      <span className="block text-[14px] font-semibold text-ink-900">{s.label}</span>
+                      <span className="block truncate text-[13px] text-ink-500">{s.handle}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 

@@ -9,12 +9,21 @@ import { NotFoundPage } from "./pages/NotFound";
 import { SimulatorPage } from "./pages/Simulator";
 
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  // Go to the #target when the link has one (e.g. /fpga#banks), else the top.
   // Braces matter: newer Chrome returns a Promise from scrollTo, and React
   // would treat a returned value as the effect's cleanup function.
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Wait a frame so a page that just mounted has rendered its target.
+    const id = requestAnimationFrame(() => {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pathname, hash]);
 
   return (
     <div className="relative flex min-h-screen flex-col">
